@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Landing -->
+  <div class="wrap" id="landing">
+    <div class="card">
+      <h1>We manage your IT, so you can manage your business.</h1>
+      <p class="sub">
+        Instant help for password resets, MFA, VPN, email access, and more. Premium
+        customers can chat with our AI agent and escalate to an engineer if needed.
+      </p>
+      <div class="actions">
+        <button class="btn btn-primary" id="openAgentBtn">Open Support Agent</button>
+      </div>
+      <div class="helper">
+        Premium customers only. You’ll be asked for your Company ID once and we’ll
+        remember this device for 30 days.
+      </div>
+    </div>
+  </div>
+
+  <!-- Company ID Modal -->
+  <div class="backdrop" id="modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <h2 id="mTitle">Verify your Company</h2>
+      <p style="margin:0;color:#3c5b5c;font-size:14px">
+        Enter the Company ID provided to your organization.
+      </p>
+
+      <div class="field">
+        <label for="companyId">Company ID</label>
+        <input id="companyId" class="input" placeholder="e.g., ACME-1234" autocomplete="one-time-code" />
+        <div id="error" class="error"></div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-secondary" id="cancelBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="continueBtn" type="button">Continue</button>
+      </div>
+
+      <div class="helper">Having trouble? Contact support.</div>
+    </div>
+  </div>
+
+  <!-- Chat Surface -->
+  <div class="chat" id="chat">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="brand-title">
+          <div class="hello-text">Support Assistant</div>
+        </div>
+        <div class="header-actions">
+          <button class="close-button" id="closeChat" aria-label="Close chat">✕</button>
+        </div>
+      </div>
+
+      <div class="chat-main">
+        <div class="chat-inner">
+          <div class="msgs" id="msgs"></div>
+          <div class="hint">Press <b>Enter</b> to send · <b>Shift+Enter</b> for a new line</div>
+          <div class="composer">
+            <textarea id="ta" class="ta" placeholder="Type your message..."></textarea>
+            <button id="sendBtn" class="send" aria-label="Send">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
