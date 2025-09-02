@@ -106,41 +106,51 @@ function hideTyping(){
   }
 }
 
-/* Demo agent */
-async function demoAgentReply(userText){
-  showTyping();
-  await new Promise(r=>setTimeout(r,700));
-  const t = userText.toLowerCase();
-  let reply = null;
-  if(/password|reset/.test(t)){
-    reply = "To reset your password:\n1) Go to the Microsoft 365 portal → Forgot password\n2) Verify your identity (MFA/SMS)\n3) Create a new strong password (12+ chars)\n\nIf you’re locked out, I can raise a ticket. Do you want me to create one?";
-  } else if(/vpn|connect/.test(t)){
-    reply = "VPN quick steps:\n• Open your VPN client → select 'Company-VPN'\n• Username: your email\n• MFA code required\nIf it fails with 'Authentication', check time sync and try again. Want me to check your account status?";
-  } else if(/email|outlook/.test(t)){
-    reply = "For Outlook issues:\n• Clear cached credentials\n• Add account via File → Add Account\n• If it keeps asking for a password, we may need to reset the token on the server side. Shall I raise a ticket?";
-  } else if(/mfa|authenticator|2fa/.test(t)){
-    reply = "MFA setup:\n1) Install Microsoft Authenticator\n2) Sign in with your work email\n3) Approve pairing\nIf you changed phones, we’ll need to reset your MFA. I can create a ticket if you confirm.";
-  }
-  hideTyping();
-  addMsg('agent', reply || "Got it! (demo mode) Connect the MCP endpoint to get live actions like ticket creation and status checks.");
+/* Response Helpers */
+function formatError(error) {
+  if (error.message) return `Error: ${error.message}`;
+  return "An unexpected error occurred. Please try again.";
 }
 
-/* Agent endpoint (optional) */
+/* AI Agent endpoint */
 async function callAgentEndpoint(userText){
-  if(!AGENT_ENDPOINT) return demoAgentReply(userText);
   showTyping();
-  try{
-    const res = await fetch(AGENT_ENDPOINT,{
-      method:'POST',
-      headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ session_id: sessionId, company_code: companyCode, message: userText })
+  try {
+    const res = await fetch('https://n8n.digiquarter.com/webhook/623e98fa-1f18-448a-99f3-c73e545ce6b6', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'text/plain'
+      },
+      body: JSON.stringify({ 
+        message: userText,
+        session_id: sessionId, 
+        company_code: companyCode, 
+        timestamp: new Date().toISOString()
+      })
     });
-    const data = await res.json();
+
+    if (!res.ok) throw new Error('Failed to reach the agent');
+    
+    const responseText = await res.text();
     hideTyping();
-    addMsg('agent', (data && data.reply) ? data.reply : "(no response)");
-  }catch{
+    
+    if (responseText) {
+      try {
+        // Try to parse as JSON first
+        const data = JSON.parse(responseText);
+        addMsg('agent', data.output || data.message || data.response || JSON.stringify(data));
+      } catch (e) {
+        // If not JSON, use the text directly
+        addMsg('agent', responseText);
+      }
+    } else {
+      addMsg('agent', "I couldn't process your request. Please try again.");
+    }
+  } catch (error) {
+    console.error('AI Agent error:', error);
     hideTyping();
-    addMsg('agent', "Hmm, I couldn’t reach the agent service. Please try again or contact support.");
+    addMsg('agent', "I'm having trouble connecting to the AI service. Please try again in a moment.");
   }
 }
 
